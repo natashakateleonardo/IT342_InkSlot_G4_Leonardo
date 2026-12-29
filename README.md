@@ -56,13 +56,7 @@ IT342_InkSlot_G4_Leonardo/
    cd backend
    ```
 
-2. Configure your database and JWT secret in `src/main/resources/application.properties`:
-   ```properties
-   spring.datasource.url=jdbc:postgresql://<your-db-host>:5432/postgres
-   spring.datasource.username=<your-username>
-   spring.datasource.password=<your-password>
-   jwt.secret=<your-jwt-secret>
-   ```
+2. Set the environment variables listed in `../.env.example` in your shell or IDE before launching Spring Boot. Keep credentials out of tracked files.
 
 3. Build and run:
    ```bash
