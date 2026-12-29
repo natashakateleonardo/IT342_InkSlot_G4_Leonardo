@@ -1,0 +1,11 @@
+
+
+# Local configuration and credentials
+.env
+.env.*
+*.env
+!.env.example
+.venv/
+application-local.properties
+*.jks
+*.p12
