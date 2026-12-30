@@ -2,8 +2,33 @@
 
 A guest can choose an artist, describe a tattoo and request an appointment without creating an account. InkSlot returns a reference number so the guest can check the request later. The artist reviews the request before the appointment is confirmed.
 
-**Academic project · Source code only**  
+**[Watch the system demo from 6:09](https://drive.google.com/file/d/10N98KpXb2H-LxW-LhrQ-iDdDSuI5uDhP/view?t=369s)** · [Full presentation (10:15)](https://drive.google.com/file/d/10N98KpXb2H-LxW-LhrQ-iDdDSuI5uDhP/view?usp=sharing)
+
+![InkSlot home page with options to browse artists and track a booking](docs/screenshots/landing.jpg)
+
+**Academic project · Source code and recorded demo**  
 Natasha Kate Alavanza Leonardo · IT342 — System Integration and Architecture · Cebu Institute of Technology – University
+
+## Inside InkSlot
+
+The screenshots show the version presented for IT342. Select an image to see it at full size.
+
+| 1. Explore an artist’s portfolio | 2. Choose a design size |
+| --- | --- |
+| [![Artist gallery with a tattoo preview and booking button](docs/screenshots/portfolio.jpg)](docs/screenshots/portfolio.jpg) | [![Design size options with Medium selected](docs/screenshots/design-size.jpg)](docs/screenshots/design-size.jpg) |
+
+| 3. Request a date and session | 4. Review the artist’s day |
+| --- | --- |
+| [![Guest calendar with a morning session selected](docs/screenshots/session.jpg)](docs/screenshots/session.jpg) | [![Artist schedule with pending and confirmed appointments](docs/screenshots/artist-schedule.jpg)](docs/screenshots/artist-schedule.jpg) |
+
+<details>
+<summary>Admin view · Pricing and booking rules</summary>
+
+The studio can set base rates by size, a daily booking limit per artist and how far ahead guests can book.
+
+![Admin settings for tattoo pricing, daily capacity and booking window](docs/screenshots/booking-rules.jpg)
+
+</details>
 
 ## Follow a booking through the code
 
