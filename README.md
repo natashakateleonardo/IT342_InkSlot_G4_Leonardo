@@ -1,162 +1,65 @@
-# InkSlot — Tattoo Shop Booking System
+# InkSlot · Tattoo shop booking system
 
-> A full-stack tattoo shop booking platform that allows guests to browse artist profiles and book appointments without mandatory registration, while providing artists and admins with secure dashboards to manage bookings, profiles, and schedules.
+A guest can choose an artist, describe a tattoo and request an appointment without creating an account. InkSlot returns a reference number so the guest can check the request later. The artist reviews the request before the appointment is confirmed.
 
----
+**Academic project · Source code only**  
+Natasha Kate Alavanza Leonardo · IT342 — System Integration and Architecture · Cebu Institute of Technology – University
 
-## Tech Stack
+## Follow a booking through the code
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| Backend Framework | Spring Boot | 4.0.3 |
-| Backend Language | Java | 21 (LTS) |
-| Security | Spring Security + JJWT | 7.1.0 |
-| ORM | Spring Data JPA / Hibernate | 6.5.x |
-| Database | PostgreSQL (Supabase) | 17 |
-| Web Frontend | React + Vite | 19.2.0 |
-| Web Styling | CSS (custom) | — |
-| HTTP Client | Axios | 1.7.x |
-| Mobile Language | Kotlin | 2.3.0 |
-| Mobile UI | XML-Based Layouts (Android Views) | API Level 34 |
-| Mobile HTTP | Retrofit 2 + OkHttp | 2.11.x |
-| Build (Backend) | Maven | 3.9.9 |
-| Build (Web) | Vite + npm | 6.0.x |
-| Build (Mobile) | Gradle | 9.0.x |
+| Step | Where to look | What happens |
+| --- | --- | --- |
+| 1. Request | [Guest booking form](web/src/features/booking/GuestBookingPage.jsx) | The guest enters contact details, a preferred time and design information, then reviews the request. |
+| 2. Validate | [Request model](backend/src/main/java/com/inkslot/backend/features/booking/BookingRequest.java) and [public controller](backend/src/main/java/com/inkslot/backend/features/booking/PublicBookingController.java) | The API checks required fields and passes the request to the booking service. |
+| 3. Estimate | [Booking service](backend/src/main/java/com/inkslot/backend/features/booking/BookingService.java) | The service checks the date and artist, estimates session length from size and creates a pending booking. |
+| 4. Decide | [Artist view](web/src/features/booking/BookingsPage.jsx) and [artist controller](backend/src/main/java/com/inkslot/backend/features/booking/BookingController.java) | The artist can review bookings and update their status. |
+| 5. Verify | [Booking tests](backend/src/test/java/com/inkslot/backend/features/booking/PublicBookingControllerTest.java) | Tests cover a successful request, a past date, a missing name and an unknown artist. |
 
----
+A reference number acknowledges a request. It does **not** guarantee an available time slot. See the [booking rules](docs/requirements.md) for status transitions and scheduling limits.
 
-## Project Structure
+## Project layout
 
+| Component | Stack | Scope |
+| --- | --- | --- |
+| [Web](web/) | React 19, Vite, Axios, CSS | Artist directory, guest booking, artist and admin dashboards |
+| [Backend](backend/) | Java 21, Spring Boot 3.2.3, Spring Security, JPA, PostgreSQL | REST API, authentication, booking rules and artist administration |
+| [Android](mobile/InkSlotMobile/) | Kotlin, XML layouts, Retrofit | Companion client with sign-in and registration. The full booking flow is on the web. |
+
+[Architecture](docs/architecture.md) · [Data model](docs/erd.md) · [API reference](docs/api-docs.md) · [System design document](docs/InkSlot_System%20Design%20Document.docx)
+
+## Run locally
+
+Start each component from the repository root in a separate terminal. Reviewing the source requires no account or database access.
+
+### Backend
+
+Use JDK 21 and Maven. To run the test suite with the [H2 test configuration](backend/src/test/resources/application-test.properties), run
+
+```sh
+cd backend
+mvn test
 ```
-IT342_InkSlot_G4_Leonardo/
-├── backend/        # Spring Boot Maven project (Java 21)
-├── web/            # React + Vite web application
-├── mobile/         # Android Studio Kotlin project
-├── docs/           # SDD, ERD diagrams, wireframes
-└── README.md
+
+To start the application, set the variables in [.env.example](.env.example) in your shell or IDE run configuration. Spring Boot does not automatically load a root `.env` file.
+
+- Use an isolated, SSL-enabled PostgreSQL database for `DB_URL` (JDBC format), `DB_USERNAME` and `DB_PASSWORD`. Hibernate can update its schema on startup.
+- Generate a fresh `JWT_SECRET` for local use. For example, run `openssl rand -base64 64` and keep the result private.
+- Supply `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from your own development OAuth configuration.
+
+From the `backend` directory, run `mvn spring-boot:run`. The API base URL is `http://localhost:8080/api/v1`.
+
+### Web
+
+Use Node.js and npm.
+
+```sh
+cd web
+npm ci
+npm run dev
 ```
 
----
+Open the URL printed by Vite, usually `http://localhost:5173`. To try a booking, use an artist listed by your local API and fictional guest details. An empty database needs an artist first. Run `npm run build` to check the production build.
 
-## Setup Instructions
+### Android
 
-### Prerequisites
-- Java 21+
-- Node.js 18+ and npm
-- Maven 3.9+
-- PostgreSQL database (or Supabase account)
-- Android Studio (for mobile)
-
----
-
-### Backend (Spring Boot)
-
-1. Navigate to the backend folder:
-   ```bash
-   cd backend
-   ```
-
-2. Set the environment variables listed in `../.env.example` in your shell or IDE before launching Spring Boot. Keep credentials out of tracked files.
-
-3. Build and run:
-   ```bash
-   mvn clean install -DskipTests
-   mvn spring-boot:run
-   ```
-
-4. Backend runs on `http://localhost:8080`
-
----
-
-### Web Frontend (React)
-
-1. Navigate to the web folder:
-   ```bash
-   cd web
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Configure the API base URL in `src/services/api.js` to point to your backend.
-
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-5. Frontend runs on `http://localhost:5173`
-
----
-
-### Mobile (Android)
-
-1. Open the `mobile/` folder in Android Studio.
-2. Update the base URL in the Retrofit configuration to point to your backend.
-3. Run on an emulator or physical device with API Level 34.
-
----
-
-## API Endpoints
-
-All endpoints are prefixed with `/api/v1`.
-
-### Authentication
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/auth/register` | Register a new artist account | Public |
-| POST | `/auth/login` | Login and receive JWT tokens | Public |
-| GET | `/auth/me` | Get authenticated user profile | Bearer JWT |
-| POST | `/auth/logout` | Invalidate refresh token | Bearer JWT |
-| GET | `/auth/google` | Initiate Google OAuth 2.0 flow | Public |
-| GET | `/auth/google/callback` | Handle OAuth callback; issue JWT | OAuth state |
-
-### Admin
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/admin/artists` | Create a new artist account | Bearer JWT (ADMIN) |
-| GET | `/admin/artists` | Get all artists | Bearer JWT (ADMIN) |
-| PATCH | `/admin/artists/:id/status` | Toggle artist active status | Bearer JWT (ADMIN) |
-| DELETE | `/admin/artists/:id` | Delete an artist account | Bearer JWT (ADMIN) |
-
-### Artists
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/artists` | List all active artists | Public |
-| GET | `/artists/:id` | Get artist profile | Public |
-| PUT | `/artists/:id/profile` | Update artist profile | Bearer JWT (ARTIST) |
-| POST | `/artists/:id/portfolio` | Add portfolio image | Bearer JWT (ARTIST) |
-| DELETE | `/artists/:id/portfolio/:imageId` | Delete portfolio image | Bearer JWT (ARTIST) |
-
-### Bookings
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/bookings` | Create a guest booking | Public |
-| GET | `/bookings/status/:referenceNumber` | Public booking status lookup | Public |
-| GET | `/artist/bookings` | Get artist's bookings | Bearer JWT (ARTIST) |
-| PATCH | `/artist/bookings/:id/status` | Update booking status | Bearer JWT (ARTIST) |
-
----
-
-## Roles
-
-| Role | Access |
-|------|--------|
-| `ARTIST` | Artist dashboard, profile, portfolio, bookings |
-| `ADMIN` | Admin dashboard, manage all artists |
-| Guest | Browse artists, create bookings (no account needed) |
-
----
-
-## Author
-
-**Leonardo, Natasha Kate Alavanza**
-
-IT342 — System Integration and Architecture
-Cebu Institute of Technology – University
+Open [InkSlotMobile](mobile/InkSlotMobile/) in Android Studio with JDK 17 and SDK 34. Sync Gradle and launch an emulator running API 26 or newer. [RetrofitClient](mobile/InkSlotMobile/app/src/main/java/com/inkslot/mobile/network/RetrofitClient.kt) uses `10.0.2.2` to reach the host machine. See [ApiService](mobile/InkSlotMobile/app/src/main/java/com/inkslot/mobile/network/ApiService.kt) for the implemented calls.
